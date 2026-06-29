@@ -6,6 +6,8 @@ import (
 	"os"
 
 	"github.com/spf13/cobra"
+
+	_ "github.com/pqc-assessment/pqcscan/pkg/modules/fs"
 )
 
 // version is set at build time via -ldflags. The default is a
