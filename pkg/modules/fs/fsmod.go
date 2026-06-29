@@ -208,7 +208,19 @@ func (m *Module) parseCertificate(path string, data []byte) (model.Finding, erro
 
 // extractKeySize parses the numeric key size from the algorithm name
 // produced by cryptoutil (e.g. "RSA-2048" -> 2048, "ECDSA-P-256" -> 256).
+// Algorithms that do not encode their size in the name (e.g. "Ed25519")
+// are handled via explicit mapping.
 func extractKeySize(algoName string) int {
+	switch algoName {
+	case "Ed25519":
+		return 256
+	case "Ed448":
+		return 448
+	case "X25519":
+		return 256
+	case "X448":
+		return 448
+	}
 	parts := strings.Split(algoName, "-")
 	if len(parts) >= 2 {
 		if n, err := strconv.Atoi(parts[len(parts)-1]); err == nil {

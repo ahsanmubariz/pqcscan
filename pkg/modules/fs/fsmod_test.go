@@ -235,6 +235,32 @@ func TestFSParseQuantumRiskMapping(t *testing.T) {
 	}
 }
 
+func TestExtractKeySize(t *testing.T) {
+	tests := []struct {
+		algo string
+		want int
+	}{
+		{"Ed25519", 256},
+		{"Ed448", 448},
+		{"X25519", 256},
+		{"X448", 448},
+		{"RSA-2048", 2048},
+		{"RSA-4096", 4096},
+		{"ECDSA-P-256", 256},
+		{"ECDSA-P-384", 384},
+		{"ECDSA-P-521", 521},
+		{"Unknown", 0},
+	}
+	for _, tt := range tests {
+		t.Run(tt.algo, func(t *testing.T) {
+			got := extractKeySize(tt.algo)
+			if got != tt.want {
+				t.Errorf("extractKeySize(%q) = %d, want %d", tt.algo, got, tt.want)
+			}
+		})
+	}
+}
+
 func TestFSGrantsUnreadableFiles(t *testing.T) {
 	// Skip on root since root can read everything
 	if os.Geteuid() == 0 {
