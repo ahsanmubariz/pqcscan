@@ -657,52 +657,6 @@ func generateHostKey() (ssh.Signer, error) {
 	return signer, nil
 }
 
-// newMockServerConn starts a mock SSH server on an in-process pipe and
-// returns the client net.Conn that the caller should hand to
-// ssh.NewClientConn, plus a cleanup function. The server is configured
-// with the supplied key exchanges, MACs, and host key algorithms.
-func newMockServerConn(kexAlgos, macs, ciphers []string) (clientConn net.Conn, cleanup func(), err error) {
-	srvPipe, clientPipe := net.Pipe()
-	cleanup = func() {
-		srvPipe.Close()
-		clientPipe.Close()
-	}
-
-	signer, err := generateHostKey()
-	if err != nil {
-		cleanup()
-		return nil, nil, err
-	}
-
-	srvCfg := &ssh.ServerConfig{
-		NoClientAuth:  true,
-		ServerVersion: "SSH-2.0-OpenSSH_9.1",
-	}
-	srvCfg.AddHostKey(signer)
-	// Override the default algorithm lists with the test-supplied values.
-	srvCfg.Config = ssh.Config{
-		KeyExchanges: kexAlgos,
-		Ciphers:      ciphers,
-		MACs:         macs,
-	}
-
-	// Start the server in a goroutine. We don't need the returned channels
-	// for the tests — the client side drives the handshake.
-	go func() {
-		sshConn, chans, reqs, srvErr := ssh.NewServerConn(srvPipe, srvCfg)
-		if srvErr != nil {
-			// Handshake failed on the server side; the client will see it.
-			return
-		}
-		go ssh.DiscardRequests(reqs)
-		for range chans {
-		}
-		_ = sshConn
-	}()
-
-	return clientPipe, cleanup, nil
-}
-
 func init() {
 	scanner.Register(NewDefault())
 }
