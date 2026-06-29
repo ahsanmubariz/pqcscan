@@ -1,11 +1,17 @@
 // Package source implements Module for source code analysis. It scans source
 // files for quantum-vulnerable cryptographic usage using regex patterns and
 // emits a Finding per hit with a replacement recommendation.
+//
+// NOTE: Tree-sitter was intentionally not adopted for v1 because it requires
+// CGO, which complicates cross-platform builds. The regex patterns cover
+// the most common crypto API usages. Tree-sitter may be added as an optional
+// enhancement in a future iteration.
 package source
 
 import (
 	"context"
 	"fmt"
+	"log"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -256,7 +262,13 @@ func (m *Module) Scan(ctx context.Context, cfg config.Module, t target.Target) (
 		default:
 		}
 
-		if err != nil || d.IsDir() {
+		if err != nil {
+			if !d.IsDir() {
+				log.Printf("source: skipping unreadable path %s: %v", path, err)
+			}
+			return nil
+		}
+		if d.IsDir() {
 			return nil
 		}
 
@@ -266,6 +278,7 @@ func (m *Module) Scan(ctx context.Context, cfg config.Module, t target.Target) (
 
 		data, rerr := os.ReadFile(path)
 		if rerr != nil {
+			log.Printf("source: could not read file %s: %v", path, rerr)
 			return nil
 		}
 
