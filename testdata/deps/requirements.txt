@@ -1,0 +1,8 @@
+# Python dependencies for sample project
+flask==2.3.0
+requests==2.31.0
+pycryptodome==3.19.0
+cryptography==41.0.0
+liboqs-python==0.8.0
+pyjwt==2.8.0
+bcrypt==4.0.0

@@ -1,0 +1,10 @@
+github.com/aws/aws-sdk-go v1.44.0 h1:2mR0G5KvGk/ApLQdxADzRl1ZH9Q5FbYRMF/O4GuMPY=
+github.com/aws/aws-sdk-go v1.44.0/go.mod h1:2mR0G5KvGk/ApLQdxADzRl1ZH9Q5FbYRMF/O4GuMPY=
+github.com/golang-jwt/jwt/v4 v4.4.0 h1:2mR0G5KvGk/ApLQdxADzRl1ZH9Q5FbYRMF/O4GuMPY=
+github.com/golang-jwt/jwt/v4 v4.4.0/go.mod h1:2mR0G5KvGk/ApLQdxADzRl1ZH9Q5FbYRMF/O4GuMPY=
+github.com/gorilla/mux v1.8.0 h1:2mR0G5KvGk/ApLQdxADzRl1ZH9Q5FbYRMF/O4GuMPY=
+github.com/gorilla/mux v1.8.0/go.mod h1:2mR0G5KvGk/ApLQdxADzRl1ZH9Q5FbYRMF/O4GuMPY=
+golang.org/x/crypto v0.14.0 h1:2mR0G5KvGk/ApLQdxADzRl1ZH9Q5FbYRMF/O4GuMPY=
+golang.org/x/crypto v0.14.0/go.mod h1:2mR0G5KvGk/ApLQdxADzRl1ZH9Q5FbYRMF/O4GuMPY=
+golang.org/x/net v0.17.0 h1:2mR0G5KvGk/ApLQdxADzRl1ZH9Q5FbYRMF/O4GuMPY=
+golang.org/x/net v0.17.0/go.mod h1:2mR0G5KvGk/ApLQdxADzRl1ZH9Q5FbYRMF/O4GuMPY=
