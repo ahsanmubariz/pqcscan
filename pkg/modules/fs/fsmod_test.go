@@ -36,8 +36,15 @@ func generateSelfSignedCert(t *testing.T, alg string, sigAlgo x509.SignatureAlgo
 		}
 		priv = key
 		pub = &key.PublicKey
-	case "ecdsa":
+	case "ecdsa-p256":
 		key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+		if err != nil {
+			t.Fatalf("ecdsa keygen: %v", err)
+		}
+		priv = key
+		pub = &key.PublicKey
+	case "ecdsa-p384":
+		key, err := ecdsa.GenerateKey(elliptic.P384(), rand.Reader)
 		if err != nil {
 			t.Fatalf("ecdsa keygen: %v", err)
 		}
@@ -85,7 +92,7 @@ func setupTestDir(t *testing.T) string {
 	}
 
 	// Expired ECDSA cert
-	ecExpired := generateSelfSignedCert(t, "ecdsa", x509.ECDSAWithSHA256,
+	ecExpired := generateSelfSignedCert(t, "ecdsa-p256", x509.ECDSAWithSHA256,
 		time.Now().Add(-365*24*time.Hour), time.Now().Add(-24*time.Hour))
 	if err := os.WriteFile(filepath.Join(dir, "expired-ecdsa.crt"), ecExpired, 0o644); err != nil {
 		t.Fatalf("write expired-ecdsa.crt: %v", err)
@@ -158,6 +165,7 @@ func TestFSParseQuantumRiskMapping(t *testing.T) {
 		alg           string
 		sigAlgo       x509.SignatureAlgorithm
 		wantLevelMin  string // minimum expected risk level
+		wantLevel     string // exact expected risk level (empty means use wantLevelMin only)
 		wantAlgorithm string
 	}{
 		{
@@ -169,10 +177,18 @@ func TestFSParseQuantumRiskMapping(t *testing.T) {
 		},
 		{
 			name:          "ECDSA-P-256-SHA256",
-			alg:           "ecdsa",
+			alg:           "ecdsa-p256",
 			sigAlgo:       x509.ECDSAWithSHA256,
 			wantLevelMin:  "high",
 			wantAlgorithm: "ECDSA-P-256",
+		},
+		{
+			name:          "ECDSA-P-384-SHA384",
+			alg:           "ecdsa-p384",
+			sigAlgo:       x509.ECDSAWithSHA384,
+			wantLevelMin:  "medium",
+			wantLevel:     "medium",
+			wantAlgorithm: "ECDSA-P-384",
 		},
 	}
 
@@ -206,6 +222,9 @@ func TestFSParseQuantumRiskMapping(t *testing.T) {
 					}
 					if f.QuantumRisk.Level == "" {
 						t.Error("quantum risk level is empty")
+					}
+					if tt.wantLevel != "" && f.QuantumRisk.Level != tt.wantLevel {
+						t.Errorf("quantum risk level = %q, want %q", f.QuantumRisk.Level, tt.wantLevel)
 					}
 				}
 			}

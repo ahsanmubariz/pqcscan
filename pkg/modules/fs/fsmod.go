@@ -237,20 +237,21 @@ func keyAlgorithm(cert *x509.Certificate) (string, int) {
 
 // inferRSA attempts to recover the RSA key size by re-parsing the raw
 // certificate's SubjectPublicKeyInfo. When that fails (e.g. unusual
-// encoding), it returns "RSA-2048" as a reasonable default.
+// encoding), it returns ("Unknown", 0) so mapQuantumRisk surfaces an
+// unknown risk level instead of silently mislabelling the key.
 func inferRSA(cert *x509.Certificate) (string, int) {
 	// cert.RawSubjectPublicKeyInfo holds the DER-encoded SPKI.
 	// A minimal re-parse: try parsing as an RSA key via x509.ParsePKCS1PublicKey.
-	// Failing that, fall back to a 2048 default.
-	size := 2048
+	// Failing that, try a generic PKIX parse. If both fail, signal unknown.
 	if pk, err := x509.ParsePKCS1PublicKey(cert.RawSubjectPublicKeyInfo); err == nil {
-		size = pk.Size() * 8
-	} else if pkany, err2 := x509.ParsePKIXPublicKey(cert.RawSubjectPublicKeyInfo); err2 == nil {
+		return fmt.Sprintf("RSA-%d", pk.Size()*8), pk.Size() * 8
+	}
+	if pkany, err2 := x509.ParsePKIXPublicKey(cert.RawSubjectPublicKeyInfo); err2 == nil {
 		if rsaPub, ok := pkany.(*rsa.PublicKey); ok {
-			size = rsaPub.Size() * 8
+			return fmt.Sprintf("RSA-%d", rsaPub.Size()*8), rsaPub.Size() * 8
 		}
 	}
-	return fmt.Sprintf("RSA-%d", size), size
+	return "Unknown", 0
 }
 
 // ecurveFromSigAlg maps a signature algorithm to an ECDSA curve name and
@@ -320,6 +321,13 @@ func mapQuantumRisk(sigAlgo x509.SignatureAlgorithm, keyAlgo string, keySize int
 		}
 
 	case strings.HasPrefix(keyAlgo, "ECDSA"):
+		if strings.Contains(keyAlgo, "P-384") || strings.Contains(keyAlgo, "P-521") {
+			return model.QuantumRisk{
+				Level:     "medium",
+				Reason:    fmt.Sprintf("%s provides ≥192-bit classical security; still vulnerable to Shor's algorithm but with higher pre-quantum margin.", keyAlgo),
+				Algorithm: keyAlgo,
+			}
+		}
 		return model.QuantumRisk{
 			Level:     "high",
 			Reason:    "ECDSA (P-256) provides 128-bit classical security; Shor's algorithm solves the discrete-log problem in polynomial time on a CRQC.",
