@@ -1,0 +1,25 @@
+Cryptography Audit Report — Q1 2026
+
+1. Key Management
+Our infrastructure uses RSA-2048 and RSA-4096 for TLS certificates.
+The 2048-bit keys are scheduled for replacement by 2027.
+
+2. Encryption
+Data at rest is encrypted with AES-256-GCM.
+Key wrapping uses ECDH with the P-256 curve.
+
+3. Hashing
+SHA-256 is the default hash function. SHA-3 is used in new services.
+
+4. Protocols
+All external services must use TLS 1.3. TLS 1.2 is deprecated.
+SSH access requires Ed25519 keys. IPsec is used for site-to-site VPN.
+
+5. Post-Quantum
+We are piloting ML-KEM-768 for key exchange and ML-DSA-65 for signatures.
+SLH-DSA is being evaluated for long-term signature use cases.
+
+6. Certificates
+X.509 certificates are issued by our internal CA.
+Each certificate includes a 256-bit key for ECDSA signing.
+The public key is published in our directory; the private key is stored offline.
