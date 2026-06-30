@@ -13,7 +13,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-//go:embed webui/dist/*
+//go:embed webui/dist
 var webStatic embed.FS
 
 func newWebCommand() *cobra.Command {
