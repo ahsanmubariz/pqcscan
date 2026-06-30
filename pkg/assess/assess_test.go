@@ -127,14 +127,14 @@ func TestAssessCriticalFinding(t *testing.T) {
 	result := scenarioCritical()
 	a := Assess(result)
 
-	if a.Score > 80 {
-		t.Errorf("expected score <= 80 for critical finding, got %d", a.Score)
+	if a.Score > 85 {
+		t.Errorf("expected score <= 85 for critical finding, got %d", a.Score)
 	}
 	if a.OverallRisk != "critical" {
 		t.Errorf("expected overall risk 'critical', got %q", a.OverallRisk)
 	}
-	if a.Score != 80 {
-		t.Errorf("expected score 80 (100 - 20), got %d", a.Score)
+	if a.Score != 85 {
+		t.Errorf("expected score 85 (100 - 15), got %d", a.Score)
 	}
 }
 
@@ -142,9 +142,9 @@ func TestAssessManyHighFindings(t *testing.T) {
 	result := scenarioManyHigh()
 	a := Assess(result)
 
-	// 7 high findings: 7 * 10 = 70 penalty, but capped at 0
-	if a.Score != 30 {
-		t.Errorf("expected score 30 (100 - 70), got %d", a.Score)
+	// 7 high findings: 7 * 8 = 56 penalty
+	if a.Score != 44 {
+		t.Errorf("expected score 44 (100 - 56), got %d", a.Score)
 	}
 	// More than 5 high findings should produce "critical" risk
 	if a.OverallRisk != "critical" {
@@ -296,13 +296,14 @@ func TestComputeScore(t *testing.T) {
 		want   int
 	}{
 		{"no findings", severityCount{}, 100},
-		{"one critical", severityCount{Critical: 1}, 80},
-		{"one high", severityCount{High: 1}, 90},
-		{"one medium", severityCount{Medium: 1}, 95},
-		{"one low", severityCount{Low: 1}, 98},
+		{"one critical", severityCount{Critical: 1}, 85},
+		{"one high", severityCount{High: 1}, 92},
+		{"one medium", severityCount{Medium: 1}, 97},
+		{"one low", severityCount{Low: 1}, 99},
 		{"one info", severityCount{Info: 1}, 100},
-		{"floor at zero", severityCount{Critical: 6}, 0},
-		{"mixed", severityCount{Critical: 1, High: 2, Medium: 1, Low: 3}, 49},
+		{"floor at zero", severityCount{Critical: 7}, 0},
+		{"mixed", severityCount{Critical: 1, High: 2, Medium: 1, Low: 3}, 63},
+		{"all unknown", severityCount{Unknown: 10}, 90},
 	}
 
 	for _, tt := range tests {
@@ -325,10 +326,12 @@ func TestComputeOverallRisk(t *testing.T) {
 		{"one critical", severityCount{Critical: 1}, "critical"},
 		{"six high", severityCount{High: 6}, "critical"},
 		{"one high", severityCount{High: 1}, "high"},
-		{"four medium", severityCount{Medium: 4}, "high"},
+		{"four medium", severityCount{Medium: 4}, "medium"},
+		{"twelve medium", severityCount{Medium: 12}, "high"},
 		{"one medium", severityCount{Medium: 1}, "medium"},
 		{"one low", severityCount{Low: 1}, "low"},
 		{"only info", severityCount{Info: 5}, "low"},
+		{"only unknown", severityCount{Unknown: 10}, "low"},
 	}
 
 	for _, tt := range tests {

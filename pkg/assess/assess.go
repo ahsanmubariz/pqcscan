@@ -10,11 +10,14 @@ import (
 )
 
 // Scoring weights: each finding severity subtracts this many points from 100.
+// Unknown-severity findings receive a reduced penalty because they represent
+// assets whose PQC posture is unconfirmed rather than confirmed-classical.
 const (
-	criticalPenalty = 20
-	highPenalty     = 10
-	mediumPenalty   = 5
-	lowPenalty      = 2
+	criticalPenalty = 15
+	highPenalty     = 8
+	mediumPenalty   = 3
+	lowPenalty      = 1
+	unknownPenalty  = 1
 	infoPenalty     = 0
 
 	maxScore = 100
@@ -49,19 +52,29 @@ func Assess(result model.ScanResult) model.Assessment {
 	}
 }
 
-// severityCount holds the count of findings per severity level.
+// severityCount holds the count of findings per severity level and a separate
+// count for findings whose quantum risk level is "unknown" (unconfirmed PQC
+// posture). Unknown findings receive a reduced score penalty.
 type severityCount struct {
 	Critical int
 	High     int
 	Medium   int
 	Low      int
 	Info     int
+	Unknown  int
 }
 
-// countBySeverity counts findings by their severity level.
+// countBySeverity counts findings by their severity level. Findings with
+// quantum_risk.level == "unknown" are counted separately in the Unknown field
+// regardless of their severity, so the scoring function can apply a reduced
+// penalty.
 func countBySeverity(findings []model.Finding) severityCount {
 	var c severityCount
 	for _, f := range findings {
+		if f.QuantumRisk.Level == "unknown" {
+			c.Unknown++
+			continue
+		}
 		switch f.Severity {
 		case model.SeverityCritical:
 			c.Critical++
@@ -80,6 +93,9 @@ func countBySeverity(findings []model.Finding) severityCount {
 
 // computeScore returns the quantum readiness score (0-100) based on severity
 // counts. It starts from 100 and subtracts weighted penalties per finding.
+// Unknown-severity findings (those with quantum_risk.level == "unknown") are
+// tracked separately and receive a reduced penalty, since they represent
+// unconfirmed posture rather than confirmed-classical crypto.
 func computeScore(c severityCount) int {
 	score := maxScore
 	score -= c.Critical * criticalPenalty
@@ -87,6 +103,7 @@ func computeScore(c severityCount) int {
 	score -= c.Medium * mediumPenalty
 	score -= c.Low * lowPenalty
 	score -= c.Info * infoPenalty
+	score -= c.Unknown * unknownPenalty
 
 	if score < minScore {
 		return minScore
@@ -95,6 +112,8 @@ func computeScore(c severityCount) int {
 }
 
 // computeOverallRisk returns the overall risk level based on severity counts.
+// Unknown-severity findings do not elevate risk because their PQC posture is
+// unconfirmed.
 func computeOverallRisk(c severityCount) string {
 	switch {
 	case c.Critical > 0:
@@ -103,7 +122,7 @@ func computeOverallRisk(c severityCount) string {
 		return "critical"
 	case c.High > 0:
 		return "high"
-	case c.Medium > 3:
+	case c.Medium > 10:
 		return "high"
 	case c.Medium > 0:
 		return "medium"
