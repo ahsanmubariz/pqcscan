@@ -107,7 +107,7 @@ func (m *Module) Scan(ctx context.Context, cfg config.Module, t target.Target) (
 // lookupFinding looks up a dependency in the crypto catalog and produces a
 // Finding with the appropriate PQC readiness level.
 func (m *Module) lookupFinding(manifest string, dep dependency) model.Finding {
-	lib, known := crypto.Lookup(dep.Name)
+	lib, known := crypto.MatchBySubstring(dep.Name)
 	if !known {
 		return model.Finding{
 			ID:     fmt.Sprintf("%s:%s:library:%s", m.name, manifest, dep.Name),

@@ -374,7 +374,7 @@ func catalogKeyFromSubstring(sub string) string {
 // If the candidate catalog name is present in the catalog, use the catalog
 // metadata; otherwise emit a manual-review finding.
 func symbolFinding(moduleName, format, symbolMatch, candidate string) model.Finding {
-	lib, known := crypto.Lookup(candidate)
+	lib, known := crypto.MatchBySubstring(candidate)
 	if known {
 		return model.Finding{
 			ID:     fmt.Sprintf("%s:%s:symbol:%s", moduleName, format, candidate),

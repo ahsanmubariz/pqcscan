@@ -147,13 +147,13 @@ func TestDepsNpmLock(t *testing.T) {
 		t.Error("jsonwebtoken not found in findings")
 	}
 
-	// Verify node-forge is not in the catalog (unknown readiness).
+	// Verify node-forge is in the catalog as classical-only (known readiness).
 	foundForge := false
 	for _, f := range findings {
 		if strings.Contains(f.Asset.Location, "node-forge") {
 			foundForge = true
-			if !strings.Contains(f.Title, "Unknown PQC readiness") {
-				t.Errorf("node-forge should be unknown, got: %s", f.Title)
+			if !strings.Contains(f.Title, "classical-only") {
+				t.Errorf("node-forge should be classical-only, got: %s", f.Title)
 			}
 		}
 	}
