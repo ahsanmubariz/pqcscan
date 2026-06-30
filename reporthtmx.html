@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PQC Assessment Report - /media/peruri-ahsan/097062e6-84ea-4d5e-b287-39d5683a505e/gohtmx/</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 2rem; color: #333; }
+  h1 { color: #212529; border-bottom: 2px solid #dee2e6; padding-bottom: 0.5rem; }
+  h2 { color: #495057; margin-top: 2rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+  th, td { border: 1px solid #dee2e6; padding: 0.5rem 0.75rem; text-align: left; }
+  th { background: #f8f9fa; font-weight: 600; }
+  .risk-badge { display: inline-block; padding: 0.25rem 0.5rem; border-radius: 0.25rem; color: white; font-weight: 600; font-size: 0.875rem; }
+  .score { font-size: 2rem; font-weight: 700; }
+  .meta { color: #6c757d; font-size: 0.875rem; }
+</style>
+</head>
+<body>
+<h1>PQC Assessment Report</h1>
+<p class="meta">Generated at: 2026-06-30T04:51:13Z</p>
+
+<h2>Summary</h2>
+<p><strong>Target:</strong> /media/peruri-ahsan/097062e6-84ea-4d5e-b287-39d5683a505e/gohtmx/</p>
+<p><strong>Modules run:</strong> deps, fs, source</p>
+<p><strong>Overall Risk:</strong> <span class="risk-badge" style="background: #fd7e14">high</span></p>
+<p><strong>Quantum Readiness Score:</strong> <span class="score">94/100</span></p>
+
+
+<h2>QRAMM Dimension Scores</h2>
+<table>
+  <tr><th>Dimension</th><th>Score</th><th>Max</th><th>Description</th></tr>
+  
+  <tr>
+    <td>Governance</td>
+    <td>25</td>
+    <td>25</td>
+    <td>Measures policy compliance and governance maturity for PQC migration.</td>
+  </tr>
+  
+  <tr>
+    <td>People</td>
+    <td>0</td>
+    <td>25</td>
+    <td>Requires manual assessment. Measures team readiness and PQC expertise.</td>
+  </tr>
+  
+  <tr>
+    <td>Roadmap</td>
+    <td>17</td>
+    <td>25</td>
+    <td>Measures migration roadmap maturity based on remaining classical-only assets.</td>
+  </tr>
+  
+  <tr>
+    <td>Tooling</td>
+    <td>24</td>
+    <td>25</td>
+    <td>Measures PQC tooling coverage based on cryptographic asset analysis.</td>
+  </tr>
+  
+</table>
+
+
+
+<h2>Compliance Status</h2>
+<table>
+  <tr><th>Standard</th><th>Compliant</th><th>Gaps</th></tr>
+  
+  <tr>
+    <td>CNSA 2.0</td>
+    <td>No</td>
+    <td>classical-only PQC readiness: github.com/xyproto/randomstring, classical-only PQC readiness: github.com/xyproto/randomstring, classical-only PQC readiness: golang.org/x/crypto, classical-only PQC readiness: golang.org/x/crypto</td>
+  </tr>
+  
+  <tr>
+    <td>FIPS 203</td>
+    <td>Yes</td>
+    <td></td>
+  </tr>
+  
+  <tr>
+    <td>FIPS 204</td>
+    <td>Yes</td>
+    <td></td>
+  </tr>
+  
+  <tr>
+    <td>FIPS 205</td>
+    <td>Yes</td>
+    <td></td>
+  </tr>
+  
+  <tr>
+    <td>NIST SP 800-208</td>
+    <td>Yes</td>
+    <td></td>
+  </tr>
+  
+</table>
+
+
+
+<h2>Recommendations</h2>
+<ol>
+  
+  <li><strong>Review dependency manually</strong> — Check whether github.com/andybalholm/brotli uses classical or post-quantum cryptographic algorithms.</li>
+  
+  <li><strong>Plan migration to PQC-enabled alternative</strong> — github.com/xyproto/randomstring uses classical-only cryptography. Identify a PQC-ready alternative or enable hybrid mode if available.</li>
+  
+</ol>
+
+
+</body>
+</html>
