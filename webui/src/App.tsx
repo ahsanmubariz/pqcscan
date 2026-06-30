@@ -1,4 +1,8 @@
 import { useStore } from './store';
+import ScoreGauge from './components/ScoreGauge';
+import RiskBadge from './components/RiskBadge';
+import DimensionBars from './components/DimensionBars';
+import ComplianceCards from './components/ComplianceCards';
 
 export default function App() {
   const selectedTab = useStore((s) => s.selectedTab);
@@ -67,7 +71,74 @@ export default function App() {
 
 // Placeholder components (implemented in later tasks)
 function DashboardView() {
-  return <p className="text-gray-500">Dashboard coming soon</p>;
+	const assessment = useStore((s) => s.assessment);
+
+	if (!assessment) {
+		return (
+			<div className="flex flex-col items-center justify-center py-24 text-gray-400">
+				<svg className="w-16 h-16 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+					<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 13h6m-3-3v6m5.58-5.58A5 5 0 1 1 7.64 8.36 5 5 0 0 1 17.58 13.42Z" />
+				</svg>
+				<p className="text-lg font-medium">No scan data loaded</p>
+				<p className="mt-1 text-sm">Click "Load JSON" to import a scan result</p>
+			</div>
+		);
+	}
+
+	return (
+		<div className="space-y-6 max-w-6xl mx-auto">
+			{/* Top row: Score + Risk side by side */}
+			<div className="grid grid-cols-2 gap-6">
+				<div className="bg-white rounded-lg border border-gray-200 p-6 flex justify-center items-center">
+					<ScoreGauge score={assessment.score} />
+				</div>
+
+				{/* Risk + Target info */}
+				<div className="bg-white rounded-lg border border-gray-200 p-6 space-y-4">
+					<h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider">Overall Assessment</h3>
+
+					<div>
+						<span className="text-xs text-gray-500 block mb-1">Target</span>
+						<span className="font-medium text-gray-900">{assessment.result.target}</span>
+					</div>
+
+					<div>
+						<span className="text-xs text-gray-500 block mb-1">Risk Level</span>
+						<RiskBadge level={assessment.overall_risk} />
+					</div>
+
+					<div>
+						<span className="text-xs text-gray-500 block mb-1">Modules Run</span>
+						<div className="flex flex-wrap gap-1 mt-1">
+							{assessment.result.modules_run.map((m) => (
+								<span key={m} className="px-2 py-0.5 bg-gray-100 text-gray-700 rounded text-xs font-medium">{m}</span>
+							))}
+						</div>
+					</div>
+
+					{assessment.generated_at && (
+						<div>
+							<span className="text-xs text-gray-500 block mb-1">Generated</span>
+							<span className="text-sm text-gray-600">{new Date(assessment.generated_at).toLocaleString()}</span>
+						</div>
+					)}
+
+					{assessment.findings && (
+						<div>
+							<span className="text-xs text-gray-500 block mb-1">Total Findings</span>
+							<span className="font-medium text-gray-900">{assessment.findings.length}</span>
+						</div>
+					)}
+				</div>
+			</div>
+
+			{/* Bottom row: Dimensions + Compliance side by side */}
+			<div className="grid grid-cols-2 gap-6">
+				<DimensionBars />
+				<ComplianceCards />
+			</div>
+		</div>
+	);
 }
 
 function FindingsView() {
