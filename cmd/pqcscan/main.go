@@ -32,6 +32,8 @@ func main() {
 
 	root.AddCommand(newVersionCommand())
 	root.AddCommand(newScanCommand())
+	root.AddCommand(newCBOMCommand())
+	root.AddCommand(newReportCommand())
 
 	if err := root.Execute(); err != nil {
 		os.Exit(1)
