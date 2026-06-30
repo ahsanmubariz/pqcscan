@@ -7,7 +7,14 @@ import (
 
 	"github.com/spf13/cobra"
 
+	// Register all scanning modules via init().
+	_ "github.com/pqc-assessment/pqcscan/pkg/modules/binary"
+	_ "github.com/pqc-assessment/pqcscan/pkg/modules/deps"
+	_ "github.com/pqc-assessment/pqcscan/pkg/modules/doc"
 	_ "github.com/pqc-assessment/pqcscan/pkg/modules/fs"
+	_ "github.com/pqc-assessment/pqcscan/pkg/modules/source"
+	_ "github.com/pqc-assessment/pqcscan/pkg/modules/ssh"
+	_ "github.com/pqc-assessment/pqcscan/pkg/modules/tls"
 )
 
 // version is set at build time via -ldflags. The default is a
@@ -24,6 +31,7 @@ func main() {
 	}
 
 	root.AddCommand(newVersionCommand())
+	root.AddCommand(newScanCommand())
 
 	if err := root.Execute(); err != nil {
 		os.Exit(1)

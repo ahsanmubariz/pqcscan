@@ -64,8 +64,46 @@ type Finding struct {
 
 // ScanResult aggregates findings from one scan invocation.
 type ScanResult struct {
-	Target   string    `json:"target" yaml:"target"`
-	Started  time.Time `json:"started" yaml:"started"`
-	Finished time.Time `json:"finished" yaml:"finished"`
-	Findings []Finding `json:"findings" yaml:"findings"`
+	Target     string    `json:"target" yaml:"target"`
+	Started    time.Time `json:"started" yaml:"started"`
+	Finished   time.Time `json:"finished" yaml:"finished"`
+	Findings   []Finding `json:"findings" yaml:"findings"`
+	ModulesRun []string  `json:"modules_run" yaml:"modules_run"`
+}
+
+// Assessment converts a ScanResult into a maturity score, risk rating,
+// dimension scores, and compliance mapping.
+type Assessment struct {
+	Result          AssessmentResult            `json:"result" yaml:"result"`
+	OverallRisk     string                      `json:"overall_risk" yaml:"overall_risk"` // "critical", "high", "medium", "low"
+	Score           int                         `json:"score" yaml:"score"`               // 0-100 quantum readiness score
+	Dimensions      map[string]DimensionScore   `json:"dimensions" yaml:"dimensions"`
+	Compliance      map[string]ComplianceStatus `json:"compliance" yaml:"compliance"`
+	Recommendations []Recommendation            `json:"recommendations,omitempty" yaml:"recommendations,omitempty"`
+	GeneratedAt     time.Time                   `json:"generated_at" yaml:"generated_at"`
+}
+
+// AssessmentResult holds a copy of the ScanResult summary without the full
+// findings list (which is already available in the parent ScanResult).
+type AssessmentResult struct {
+	Target     string    `json:"target" yaml:"target"`
+	Started    time.Time `json:"started" yaml:"started"`
+	Finished   time.Time `json:"finished" yaml:"finished"`
+	ModulesRun []string  `json:"modules_run" yaml:"modules_run"`
+}
+
+// DimensionScore represents a score along one QRAMM dimension.
+type DimensionScore struct {
+	Name        string `json:"name" yaml:"name"`
+	Score       int    `json:"score" yaml:"score"`
+	MaxScore    int    `json:"max_score" yaml:"max_score"`
+	Description string `json:"description" yaml:"description"`
+}
+
+// ComplianceStatus records whether the scan target is compliant with a
+// specific post-quantum standard, and lists the gaps if it is not.
+type ComplianceStatus struct {
+	Standard  string   `json:"standard" yaml:"standard"` // e.g. "NIST SP 800-208", "FIPS 203"
+	Compliant bool     `json:"compliant" yaml:"compliant"`
+	Gaps      []string `json:"gaps,omitempty" yaml:"gaps,omitempty"`
 }
