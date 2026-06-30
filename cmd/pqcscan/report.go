@@ -15,7 +15,7 @@ import (
 type reportOptions struct {
 	input  string // path to ScanResult JSON or Assessment JSON
 	output string // path for report output
-	format string // "html" or "md"
+	format string // "html", "md", or "json"
 }
 
 func newReportCommand() *cobra.Command {
@@ -23,8 +23,8 @@ func newReportCommand() *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:   "report",
-		Short: "Generate HTML or Markdown report from a scan result",
-		Long:  "Read a ScanResult JSON from a previous scan and generate an HTML or Markdown report.",
+		Short: "Generate HTML, Markdown, or JSON report from a scan result",
+		Long:  "Read a ScanResult JSON from a previous scan and generate an HTML, Markdown, or JSON report.",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return runReport(cmd, opts)
 		},
@@ -32,7 +32,7 @@ func newReportCommand() *cobra.Command {
 
 	cmd.Flags().StringVar(&opts.input, "input", "", "path to ScanResult JSON (required)")
 	cmd.Flags().StringVar(&opts.output, "output", "", "path for report output (default: stdout)")
-	cmd.Flags().StringVar(&opts.format, "format", "html", "output format: html or md")
+	cmd.Flags().StringVar(&opts.format, "format", "html", "output format: html, md, or json")
 
 	cmd.MarkFlagRequired("input")
 
@@ -73,7 +73,9 @@ func runReport(cmd *cobra.Command, opts *reportOptions) error {
 		return report.GenerateHTML(out, assessment)
 	case "md", "markdown":
 		return report.GenerateMarkdown(out, assessment)
+	case "json":
+		return report.GenerateJSON(out, assessment)
 	default:
-		return fmt.Errorf("unknown format %q (supported: html, md)", opts.format)
+		return fmt.Errorf("unknown format %q (supported: html, md, json)", opts.format)
 	}
 }

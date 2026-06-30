@@ -1,7 +1,8 @@
-// Package report generates HTML and Markdown reports from pqcscan Assessments.
+// Package report generates HTML, Markdown, and JSON reports from pqcscan Assessments.
 package report
 
 import (
+	"encoding/json"
 	"fmt"
 	"html/template"
 	"io"
@@ -70,6 +71,14 @@ func GenerateMarkdown(w io.Writer, a model.Assessment) error {
 
 	_, err := w.Write([]byte(b.String()))
 	return err
+}
+
+// GenerateJSON writes a pretty-printed JSON representation of the given
+// assessment to w, using the same pattern as pkg/cbom.ExportToJSON.
+func GenerateJSON(w io.Writer, a model.Assessment) error {
+	enc := json.NewEncoder(w)
+	enc.SetIndent("", "  ")
+	return enc.Encode(a)
 }
 
 func riskColor(level string) string {

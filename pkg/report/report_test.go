@@ -2,6 +2,7 @@ package report
 
 import (
 	"bytes"
+	"encoding/json"
 	"strings"
 	"testing"
 	"time"
@@ -112,5 +113,60 @@ func TestReportEmptyAssessment(t *testing.T) {
 	}
 	if err := GenerateMarkdown(&buf, a); err != nil {
 		t.Fatalf("GenerateMarkdown with empty assessment: %v", err)
+	}
+}
+
+func TestReportJSONSmoke(t *testing.T) {
+	a := sampleAssessment()
+	var buf bytes.Buffer
+	if err := GenerateJSON(&buf, a); err != nil {
+		t.Fatalf("GenerateJSON: %v", err)
+	}
+
+	output := buf.String()
+
+	// Verify it is valid JSON.
+	var parsed model.Assessment
+	if err := json.Unmarshal(buf.Bytes(), &parsed); err != nil {
+		t.Fatalf("output is not valid JSON: %v", err)
+	}
+
+	// Verify key fields are present in the output string (pretty-printed).
+	if !strings.Contains(output, "example.com:443") {
+		t.Error("expected target in JSON output")
+	}
+	if !strings.Contains(output, `"overall_risk": "medium"`) {
+		t.Error("expected overall_risk field in JSON output")
+	}
+	if !strings.Contains(output, `"score": 60`) {
+		t.Error("expected score field in JSON output")
+	}
+
+	// Verify the parsed struct matches.
+	if parsed.Result.Target != "example.com:443" {
+		t.Errorf("parsed target = %q; want %q", parsed.Result.Target, "example.com:443")
+	}
+	if parsed.Score != 60 {
+		t.Errorf("parsed score = %d; want %d", parsed.Score, 60)
+	}
+	if parsed.OverallRisk != "medium" {
+		t.Errorf("parsed overall_risk = %q; want %q", parsed.OverallRisk, "medium")
+	}
+}
+
+func TestReportJSONEmptyAssessment(t *testing.T) {
+	a := model.Assessment{
+		Result:     model.AssessmentResult{Target: "test"},
+		Dimensions: map[string]model.DimensionScore{},
+		Compliance: map[string]model.ComplianceStatus{},
+	}
+	var buf bytes.Buffer
+	if err := GenerateJSON(&buf, a); err != nil {
+		t.Fatalf("GenerateJSON with empty assessment: %v", err)
+	}
+
+	output := buf.String()
+	if !strings.Contains(output, "test") {
+		t.Error("expected target in JSON output for empty assessment")
 	}
 }
