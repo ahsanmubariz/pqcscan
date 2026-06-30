@@ -2,3 +2,7 @@ bin/
 report.json
 report.html
 cbom.json
+
+# SPA build artifacts
+webui/node_modules/
+webui/dist/

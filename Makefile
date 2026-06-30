@@ -1,11 +1,21 @@
-.PHONY: build test lint generate clean
+.PHONY: build test lint generate clean build-web serve-web
 
 BINARY_NAME ?= pqcscan
 VERSION ?= dev
 LDFLAGS := -X main.version=$(VERSION)
 
-build:
-	go build -ldflags "$(LDFLAGS)" -o bin/$(BINARY_NAME) ./cmd/pqcscan/
+build: build-web bin/$(BINARY_NAME)
+
+bin/%: | bin
+	go build -ldflags "$(LDFLAGS)" -o $@ ./cmd/pqcscan/
+
+build-web: webui/dist/index.html
+
+webui/dist/index.html: webui/package.json
+	cd webui && npm install && npm run build
+
+serve-web: build-web
+	cd webui && npm run dev
 
 test:
 	go test ./...
@@ -16,9 +26,16 @@ lint:
 generate:
 	go generate ./...
 
-clean:
+clean: clean-web
 	rm -rf bin/
 	go clean ./...
 
+clean-web:
+	rm -rf webui/dist/
+	rm -rf webui/node_modules/
+
 .PHONY: all
 all: clean generate build test
+
+bin/:
+	mkdir -p $@
