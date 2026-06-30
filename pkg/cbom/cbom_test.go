@@ -51,8 +51,37 @@ func TestCBOMCryptoExtension(t *testing.T) {
 		Result: model.AssessmentResult{
 			Target: "example.com:443",
 		},
-		Dimensions: map[string]model.DimensionScore{
-			"tooling": {Name: "tooling", Score: 80, MaxScore: 100, Description: "PQC tooling coverage"},
+		Findings: []model.Finding{
+			{
+				ID:       "tls:host:example.com:443:cipher",
+				Module:   "tls",
+				Severity: model.SeverityHigh,
+				Title:    "TLS 1.2 with weak cipher",
+				Asset: model.Asset{
+					Type:     "host",
+					Location: "example.com:443",
+				},
+				QuantumRisk: model.QuantumRisk{
+					Level:     "high",
+					Reason:    "TLS 1.2 lacks mandatory AEAD",
+					Algorithm: "TLS 1.2",
+				},
+			},
+			{
+				ID:       "deps:go.sum:library:crypto/rsa",
+				Module:   "deps",
+				Severity: model.SeverityHigh,
+				Title:    "ClassicalOnly PQC readiness: crypto/rsa",
+				Asset: model.Asset{
+					Type:     "dependency",
+					Location: "crypto/rsa",
+				},
+				QuantumRisk: model.QuantumRisk{
+					Level:     "high",
+					Reason:    "RSA is vulnerable to Shor's algorithm",
+					Algorithm: "RSA-2048",
+				},
+			},
 		},
 		GeneratedAt: time.Now().UTC(),
 	}
@@ -70,6 +99,13 @@ func TestCBOMCryptoExtension(t *testing.T) {
 	// Verify components are present.
 	if !strings.Contains(output, "components") {
 		t.Error("expected components array in output")
+	}
+	// Verify that the findings produced components with crypto properties.
+	if !strings.Contains(output, "cryptoProperties") {
+		t.Error("expected cryptoProperties in output")
+	}
+	if !strings.Contains(output, "assetType") {
+		t.Error("expected assetType in cryptoProperties")
 	}
 }
 

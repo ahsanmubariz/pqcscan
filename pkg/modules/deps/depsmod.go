@@ -138,7 +138,7 @@ func (m *Module) lookupFinding(manifest string, dep dependency) model.Finding {
 		}
 	}
 
-	severity := readinessToSeverity(lib.PQCReadiness)
+	severity := crypto.ToSeverity(lib.PQCReadiness)
 	return model.Finding{
 		ID:     fmt.Sprintf("%s:%s:library:%s", m.name, manifest, dep.Name),
 		Module: m.name,
@@ -156,78 +156,11 @@ func (m *Module) lookupFinding(manifest string, dep dependency) model.Finding {
 		Title:       fmt.Sprintf("%s PQC readiness: %s", lib.PQCReadiness, dep.Name),
 		Description: lib.Notes,
 		QuantumRisk: model.QuantumRisk{
-			Level:  readinessToRiskLevel(lib.PQCReadiness),
+			Level:  crypto.ToRiskLevel(lib.PQCReadiness),
 			Reason: lib.Notes,
 		},
-		Recommendations: readinessToRecommendations(lib.PQCReadiness, dep.Name),
+		Recommendations: crypto.ToRecommendations(lib.PQCReadiness, dep.Name),
 		DiscoveredAt:    time.Now().UTC(),
-	}
-}
-
-// readinessToSeverity maps PQC readiness to a finding severity.
-func readinessToSeverity(r crypto.PQCReadiness) model.Severity {
-	switch r {
-	case crypto.PQCNative:
-		return model.SeverityInfo
-	case crypto.Hybrid:
-		return model.SeverityLow
-	case crypto.ClassicalOnly:
-		return model.SeverityHigh
-	default:
-		return model.SeverityMedium
-	}
-}
-
-// readinessToRiskLevel maps PQC readiness to a quantum risk level.
-func readinessToRiskLevel(r crypto.PQCReadiness) string {
-	switch r {
-	case crypto.PQCNative:
-		return "low"
-	case crypto.Hybrid:
-		return "medium"
-	case crypto.ClassicalOnly:
-		return "high"
-	default:
-		return "unknown"
-	}
-}
-
-// readinessToRecommendations returns appropriate recommendations based on
-// PQC readiness level.
-func readinessToRecommendations(r crypto.PQCReadiness, name string) []model.Recommendation {
-	switch r {
-	case crypto.ClassicalOnly:
-		return []model.Recommendation{
-			{
-				Title:       "Plan migration to PQC-enabled alternative",
-				Description: fmt.Sprintf("%s uses classical-only cryptography. Identify a PQC-ready alternative or enable hybrid mode if available.", name),
-				Action:      "upgrade",
-			},
-		}
-	case crypto.Hybrid:
-		return []model.Recommendation{
-			{
-				Title:       "Enable or verify hybrid PQC mode",
-				Description: fmt.Sprintf("%s supports hybrid PQC. Ensure the library is configured to use hybrid key exchange or signatures.", name),
-				Action:      "upgrade",
-			},
-		}
-	case crypto.PQCNative:
-		return []model.Recommendation{
-			{
-				Title:       "Verify PQC algorithm configuration",
-				Description: fmt.Sprintf("%s provides native PQC algorithms. Verify that the strongest available PQC algorithms are in use.", name),
-				Action:      "review",
-			},
-		}
-	default:
-		return []model.Recommendation{
-			{
-				Title:       "Review dependency manually",
-				Description: fmt.Sprintf("Check whether %s uses classical or post-quantum cryptographic algorithms.", name),
-				Action:      "review",
-			},
-		}
 	}
 }
 

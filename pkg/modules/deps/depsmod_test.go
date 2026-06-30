@@ -239,12 +239,12 @@ func TestDepsCatalogMapping(t *testing.T) {
 			}
 
 			// Verify the severity mapping is consistent.
-			gotSeverity := readinessToSeverity(lib.PQCReadiness)
+			gotSeverity := crypto.ToSeverity(lib.PQCReadiness)
 			if gotSeverity != tt.expectedSeverity {
 				t.Errorf("severity: got %q, want %q", gotSeverity, tt.expectedSeverity)
 			}
 
-			gotRisk := readinessToRiskLevel(lib.PQCReadiness)
+			gotRisk := crypto.ToRiskLevel(lib.PQCReadiness)
 			if gotRisk != tt.expectedRisk {
 				t.Errorf("risk level: got %q, want %q", gotRisk, tt.expectedRisk)
 			}

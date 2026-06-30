@@ -48,7 +48,7 @@ func ExportToXML(assessment model.Assessment, w io.Writer) error {
 // buildBOM creates a CycloneDX BOM from an Assessment. It converts each
 // Finding into a cryptographic-asset component with crypto-properties.
 func buildBOM(assessment model.Assessment) *cyclonedx.BOM {
-	components := make([]cyclonedx.Component, 0, len(assessment.Dimensions)+1)
+	components := make([]cyclonedx.Component, 0, len(assessment.Findings)+1)
 
 	// Add a "main" component representing the target.
 	components = append(components, cyclonedx.Component{
@@ -142,26 +142,24 @@ func assetTypeFromCategory(category string) cyclonedx.CryptoAssetType {
 // extractCBOMItems derives a list of CBOMItem from the assessment's findings.
 // Each finding that references a quantum risk algorithm becomes a CBOM item.
 func extractCBOMItems(assessment model.Assessment) []model.CBOMItem {
-	// The assess package does not currently store findings inside the Assessment
-	// (only summary dimensions/compliance). We reconstruct CBOM items from the
-	// stored target + dimensions. This keeps the export self-contained.
 	seen := make(map[string]model.CBOMItem)
 
-	for dimName, dim := range assessment.Dimensions {
-		if dim.Name == "" {
+	for _, f := range assessment.Findings {
+		algo := f.QuantumRisk.Algorithm
+		if algo == "" {
 			continue
 		}
-		key := dim.Name + ":" + dim.Description
-		if _, ok := seen[key]; ok {
+		if _, ok := seen[algo]; ok {
 			continue
 		}
-		seen[key] = model.CBOMItem{
-			Name:        dim.Name,
-			Algorithm:   dim.Description,
-			Category:    "key-exchange",
-			PQCReady:    dim.Score >= 80,
-			Description: fmt.Sprintf("%s (score: %d/%d)", dim.Description, dim.Score, dim.MaxScore),
-			References:  []string{dimName},
+		category := categoryFromAssetType(f.Asset.Type)
+		seen[algo] = model.CBOMItem{
+			Name:        f.Asset.Location,
+			Algorithm:   algo,
+			Category:    category,
+			PQCReady:    f.QuantumRisk.Level == "low",
+			Description: f.Title,
+			References:  []string{f.QuantumRisk.StandardRef},
 		}
 	}
 
@@ -170,4 +168,24 @@ func extractCBOMItems(assessment model.Assessment) []model.CBOMItem {
 		items = append(items, item)
 	}
 	return items
+}
+
+// categoryFromAssetType maps an asset type to a CBOMItem category.
+func categoryFromAssetType(assetType string) string {
+	switch assetType {
+	case "host":
+		return "protocol"
+	case "certificate":
+		return "certificate"
+	case "dependency":
+		return "key-exchange"
+	case "binary-symbol":
+		return "signature"
+	case "binary-import":
+		return "signature"
+	case "document":
+		return "key-exchange"
+	default:
+		return "key-exchange"
+	}
 }

@@ -388,14 +388,14 @@ func symbolFinding(moduleName, format, symbolMatch, candidate string) model.Find
 					"pqc_readiness": string(lib.PQCReadiness),
 				},
 			},
-			Severity:    readinessToSeverity(lib.PQCReadiness),
+			Severity:    crypto.ToSeverity(lib.PQCReadiness),
 			Title:       fmt.Sprintf("%s PQC readiness: %s", lib.PQCReadiness, candidate),
 			Description: lib.Notes,
 			QuantumRisk: model.QuantumRisk{
-				Level:  readinessToRiskLevel(lib.PQCReadiness),
+				Level:  crypto.ToRiskLevel(lib.PQCReadiness),
 				Reason: lib.Notes,
 			},
-			Recommendations: readinessToRecommendations(lib.PQCReadiness, candidate),
+			Recommendations: crypto.ToRecommendations(lib.PQCReadiness, candidate),
 			DiscoveredAt:    time.Now().UTC(),
 		}
 	}
@@ -444,14 +444,14 @@ func importFinding(moduleName, dllName, candidate string) model.Finding {
 					"catalog_name":  lib.Name,
 				},
 			},
-			Severity:    readinessToSeverity(lib.PQCReadiness),
+			Severity:    crypto.ToSeverity(lib.PQCReadiness),
 			Title:       fmt.Sprintf("%s PQC readiness: %s", lib.PQCReadiness, dllName),
 			Description: lib.Notes,
 			QuantumRisk: model.QuantumRisk{
-				Level:  readinessToRiskLevel(lib.PQCReadiness),
+				Level:  crypto.ToRiskLevel(lib.PQCReadiness),
 				Reason: lib.Notes,
 			},
-			Recommendations: readinessToRecommendations(lib.PQCReadiness, dllName),
+			Recommendations: crypto.ToRecommendations(lib.PQCReadiness, dllName),
 			DiscoveredAt:    time.Now().UTC(),
 		}
 	}
@@ -533,72 +533,6 @@ func parseErrorFinding(moduleName, path, format, reason string) model.Finding {
 			Reason: reason,
 		},
 		DiscoveredAt: time.Now().UTC(),
-	}
-}
-
-// readinessQCReadiness to a finding severity.
-func readinessToSeverity(r crypto.PQCReadiness) model.Severity {
-	switch r {
-	case crypto.PQCNative:
-		return model.SeverityInfo
-	case crypto.Hybrid:
-		return model.SeverityLow
-	case crypto.ClassicalOnly:
-		return model.SeverityHigh
-	default:
-		return model.SeverityMedium
-	}
-}
-
-// readinessToRiskLevel maps PQCReadiness to a quantum risk level string.
-func readinessToRiskLevel(r crypto.PQCReadiness) string {
-	switch r {
-	case crypto.PQCNative:
-		return "low"
-	case crypto.Hybrid:
-		return "medium"
-	case crypto.ClassicalOnly:
-		return "high"
-	default:
-		return "unknown"
-	}
-}
-
-// readinessToRecommendations returns recommendations keyed by readiness level.
-func readinessToRecommendations(r crypto.PQCReadiness, name string) []model.Recommendation {
-	switch r {
-	case crypto.ClassicalOnly:
-		return []model.Recommendation{
-			{
-				Title:       "Plan migration to PQC-enabled alternative",
-				Description: fmt.Sprintf("%s uses classical-only cryptography. Identify a PQC-ready alternative or enable hybrid mode.", name),
-				Action:      "upgrade",
-			},
-		}
-	case crypto.Hybrid:
-		return []model.Recommendation{
-			{
-				Title:       "Verify or enable hybrid PQC mode",
-				Description: fmt.Sprintf("%s supports hybrid PQC. Ensure it is configured for hybrid key exchange or signatures.", name),
-				Action:      "upgrade",
-			},
-		}
-	case crypto.PQCNative:
-		return []model.Recommendation{
-			{
-				Title:       "Verify PQC algorithm configuration",
-				Description: fmt.Sprintf("%s provides native PQC algorithms. Verify the strongest available algorithms are in use.", name),
-				Action:      "review",
-			},
-		}
-	default:
-		return []model.Recommendation{
-			{
-				Title:       "Review manually",
-				Description: fmt.Sprintf("Check whether %s uses classical or post-quantum cryptography.", name),
-				Action:      "review",
-			},
-		}
 	}
 }
 

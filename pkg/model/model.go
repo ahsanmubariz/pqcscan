@@ -80,6 +80,7 @@ type Assessment struct {
 	Dimensions      map[string]DimensionScore   `json:"dimensions" yaml:"dimensions"`
 	Compliance      map[string]ComplianceStatus `json:"compliance" yaml:"compliance"`
 	Recommendations []Recommendation            `json:"recommendations,omitempty" yaml:"recommendations,omitempty"`
+	Findings        []Finding                   `json:"findings,omitempty" yaml:"findings,omitempty"`
 	GeneratedAt     time.Time                   `json:"generated_at" yaml:"generated_at"`
 }
 

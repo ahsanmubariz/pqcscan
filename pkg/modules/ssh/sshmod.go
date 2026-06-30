@@ -6,9 +6,6 @@ package ssh
 
 import (
 	"context"
-	"crypto/ecdsa"
-	"crypto/elliptic"
-	"crypto/rand"
 	"fmt"
 	"net"
 	"strings"
@@ -639,22 +636,6 @@ func classifyMAC(algo string) model.QuantumRisk {
 			Algorithm: algo,
 		}
 	}
-}
-
-// ---- Test helpers ---------------------------------------------------------
-
-// generateHostKey generates a fresh ECDSA P-256 host key for use in mock
-// SSH servers during tests.
-func generateHostKey() (ssh.Signer, error) {
-	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
-	if err != nil {
-		return nil, fmt.Errorf("generate ECDSA key: %w", err)
-	}
-	signer, err := ssh.NewSignerFromKey(key)
-	if err != nil {
-		return nil, fmt.Errorf("new signer from key: %w", err)
-	}
-	return signer, nil
 }
 
 func init() {

@@ -7,6 +7,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/pqc-assessment/pqcscan/pkg/assess"
 	"github.com/pqc-assessment/pqcscan/pkg/cbom"
 	"github.com/pqc-assessment/pqcscan/pkg/model"
 )
@@ -49,16 +50,8 @@ func runCBOM(cmd *cobra.Command, opts *cbomOptions) error {
 		return fmt.Errorf("parse scan result: %w", err)
 	}
 
-	// Convert ScanResult to a minimal Assessment for CBOM export.
-	assessment := model.Assessment{
-		Result: model.AssessmentResult{
-			Target:     result.Target,
-			Started:    result.Started,
-			Finished:   result.Finished,
-			ModulesRun: result.ModulesRun,
-		},
-		GeneratedAt: result.Finished,
-	}
+	// Run the full assessment so findings are included in the CBOM export.
+	assessment := assess.Assess(result)
 
 	var out *os.File
 	if opts.output == "" {

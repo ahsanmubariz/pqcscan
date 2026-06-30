@@ -44,6 +44,7 @@ func Assess(result model.ScanResult) model.Assessment {
 		Dimensions:      dimensions,
 		Compliance:      compliance,
 		Recommendations: recommendations,
+		Findings:        result.Findings,
 		GeneratedAt:     time.Now().UTC(),
 	}
 }
