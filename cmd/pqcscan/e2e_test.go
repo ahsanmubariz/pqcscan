@@ -45,10 +45,15 @@ func TestEndToEnd(t *testing.T) {
 
 	cmd := exec.Command(binPath, "scan", fixturesDir, "--format", "json")
 	cmd.Dir = repoRoot
-	out, err := cmd.CombinedOutput()
+	stdout, err := cmd.Output()
 	if err != nil {
-		t.Fatalf("pqcscan scan failed: %v\n%s", err, out)
+		stderr := ""
+		if exitErr, ok := err.(*exec.ExitError); ok {
+			stderr = string(exitErr.Stderr)
+		}
+		t.Fatalf("pqcscan scan failed: %v\nstdout: %s\nstderr: %s", err, stdout, stderr)
 	}
+	out := stdout
 
 	output := string(out)
 	if len(strings.TrimSpace(output)) == 0 {

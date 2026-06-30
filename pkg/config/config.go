@@ -46,8 +46,13 @@ func (c *Config) IsEnabled(name string) bool {
 	return m.Enabled
 }
 
-// ModuleConfig returns the Module config for the given name, or a zero
-// Module if it is not present.
+// ModuleConfig returns the Module config for the given name. If the module
+// is not explicitly configured, it returns a Module with Enabled: true
+// (opt-out semantics consistent with IsEnabled).
 func (c *Config) ModuleConfig(name string) Module {
-	return c.Modules[name]
+	m, ok := c.Modules[name]
+	if !ok {
+		return Module{Enabled: true}
+	}
+	return m
 }
