@@ -1,0 +1,13 @@
+Third-Party License Notices
+=============================
+
+pqcscan uses the following third-party Go libraries:
+
+- github.com/spf13/cobra — Apache 2.0
+- github.com/spf13/pflag — BSD-3-Clause
+- gopkg.in/yaml.v3 — MIT
+- golang.org/x/crypto — BSD-3-Clause
+- github.com/CycloneDX/cyclonedx-go — Apache 2.0
+- github.com/ledongthuc/pdf — MIT
+
+See the respective project repositories for full license texts.
