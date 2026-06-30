@@ -78,7 +78,10 @@ func GenerateMarkdown(w io.Writer, a model.Assessment) error {
 func GenerateJSON(w io.Writer, a model.Assessment) error {
 	enc := json.NewEncoder(w)
 	enc.SetIndent("", "  ")
-	return enc.Encode(a)
+	if err := enc.Encode(a); err != nil {
+		return fmt.Errorf("encode json: %w", err)
+	}
+	return nil
 }
 
 func riskColor(level string) string {
