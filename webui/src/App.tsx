@@ -4,6 +4,7 @@ import RiskBadge from './components/RiskBadge';
 import DimensionBars from './components/DimensionBars';
 import ComplianceCards from './components/ComplianceCards';
 import FindingsTable from './components/FindingsTable';
+import CBOMTable from './components/CBOMTable';
 
 export default function App() {
   const selectedTab = useStore((s) => s.selectedTab);
@@ -162,5 +163,20 @@ function FindingsView() {
 }
 
 function CBOMView() {
-  return <p className="text-gray-500">CBOM Viewer coming soon</p>;
+  const assessment = useStore((s) => s.assessment);
+
+  if (!assessment || !assessment.findings || assessment.findings.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center py-24 text-gray-400">
+        <p className="text-lg font-medium">No crypto assets to display</p>
+        {!assessment && <p className="mt-1 text-sm">Click "Load JSON" to import a scan result</p>}
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-6xl mx-auto">
+      <CBOMTable />
+    </div>
+  );
 }
