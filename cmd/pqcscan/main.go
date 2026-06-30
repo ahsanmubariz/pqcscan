@@ -34,6 +34,7 @@ func main() {
 	root.AddCommand(newScanCommand())
 	root.AddCommand(newCBOMCommand())
 	root.AddCommand(newReportCommand())
+	root.AddCommand(newWebCommand())
 
 	if err := root.Execute(); err != nil {
 		os.Exit(1)
