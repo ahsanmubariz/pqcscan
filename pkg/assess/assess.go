@@ -1,0 +1,343 @@
+// Package assess converts a ScanResult into a quantum-readiness Assessment
+// with maturity scores, dimension breakdowns, and compliance mappings.
+package assess
+
+import (
+	"strings"
+	"time"
+
+	"github.com/pqc-assessment/pqcscan/pkg/model"
+)
+
+// Scoring weights: each finding severity subtracts this many points from 100.
+const (
+	criticalPenalty = 20
+	highPenalty     = 10
+	mediumPenalty   = 5
+	lowPenalty      = 2
+	infoPenalty     = 0
+
+	maxScore = 100
+	minScore = 0
+)
+
+// Assess produces an Assessment from a ScanResult. It computes an overall
+// quantum readiness score (0-100), risk level, dimension scores, and
+// compliance mapping.
+func Assess(result model.ScanResult) model.Assessment {
+	counts := countBySeverity(result.Findings)
+	score := computeScore(counts)
+	risk := computeOverallRisk(counts)
+	dimensions := computeDimensions(result)
+	compliance := computeCompliance(result.Findings)
+	recommendations := collectRecommendations(result.Findings)
+
+	return model.Assessment{
+		Result: model.AssessmentResult{
+			Target:     result.Target,
+			Started:    result.Started,
+			Finished:   result.Finished,
+			ModulesRun: result.ModulesRun,
+		},
+		OverallRisk:     risk,
+		Score:           score,
+		Dimensions:      dimensions,
+		Compliance:      compliance,
+		Recommendations: recommendations,
+		GeneratedAt:     time.Now().UTC(),
+	}
+}
+
+// severityCount holds the count of findings per severity level.
+type severityCount struct {
+	Critical int
+	High     int
+	Medium   int
+	Low      int
+	Info     int
+}
+
+// countBySeverity counts findings by their severity level.
+func countBySeverity(findings []model.Finding) severityCount {
+	var c severityCount
+	for _, f := range findings {
+		switch f.Severity {
+		case model.SeverityCritical:
+			c.Critical++
+		case model.SeverityHigh:
+			c.High++
+		case model.SeverityMedium:
+			c.Medium++
+		case model.SeverityLow:
+			c.Low++
+		case model.SeverityInfo:
+			c.Info++
+		}
+	}
+	return c
+}
+
+// computeScore returns the quantum readiness score (0-100) based on severity
+// counts. It starts from 100 and subtracts weighted penalties per finding.
+func computeScore(c severityCount) int {
+	score := maxScore
+	score -= c.Critical * criticalPenalty
+	score -= c.High * highPenalty
+	score -= c.Medium * mediumPenalty
+	score -= c.Low * lowPenalty
+	score -= c.Info * infoPenalty
+
+	if score < minScore {
+		return minScore
+	}
+	return score
+}
+
+// computeOverallRisk returns the overall risk level based on severity counts.
+func computeOverallRisk(c severityCount) string {
+	switch {
+	case c.Critical > 0:
+		return "critical"
+	case c.High > 5:
+		return "critical"
+	case c.High > 0:
+		return "high"
+	case c.Medium > 3:
+		return "high"
+	case c.Medium > 0:
+		return "medium"
+	case c.Low > 0:
+		return "low"
+	default:
+		return "low"
+	}
+}
+
+// computeDimensions produces dimension scores adapted from the Quantum Risk
+// Assessment Maturity Model (QRAMM). The four dimensions are governance,
+// tooling, people, and roadmap.
+func computeDimensions(result model.ScanResult) map[string]model.DimensionScore {
+	dims := make(map[string]model.DimensionScore)
+
+	dims["governance"] = dimensionGovernance(result)
+	dims["tooling"] = dimensionTooling(result)
+	dims["people"] = dimensionPeople()
+	dims["roadmap"] = dimensionRoadmap(result)
+
+	return dims
+}
+
+// dimensionGovernance scores the governance dimension (0-25). It is based on
+// whether the scan found policy compliance issues or configuration findings.
+func dimensionGovernance(result model.ScanResult) model.DimensionScore {
+	const maxGovernance = 25
+	score := maxGovernance
+
+	for _, f := range result.Findings {
+		switch f.Severity {
+		case model.SeverityCritical, model.SeverityHigh:
+			if isPolicyRelated(f) {
+				score -= 5
+			}
+		case model.SeverityMedium:
+			if isPolicyRelated(f) {
+				score -= 2
+			}
+		}
+	}
+
+	if score < 0 {
+		score = 0
+	}
+
+	return model.DimensionScore{
+		Name:        "Governance",
+		Score:       score,
+		MaxScore:    maxGovernance,
+		Description: "Measures policy compliance and governance maturity for PQC migration.",
+	}
+}
+
+// dimensionTooling scores the tooling dimension (0-25). Higher PQC coverage
+// in findings means better tooling.
+func dimensionTooling(result model.ScanResult) model.DimensionScore {
+	const maxTooling = 25
+	if len(result.Findings) == 0 {
+		return model.DimensionScore{
+			Name:        "Tooling",
+			Score:       maxTooling,
+			MaxScore:    maxTooling,
+			Description: "Measures PQC tooling coverage. No findings implies full PQC coverage.",
+		}
+	}
+
+	// Count findings that indicate classical-only or unknown crypto
+	var classicalCount int
+	for _, f := range result.Findings {
+		if f.QuantumRisk.Level == "critical" || f.QuantumRisk.Level == "high" {
+			classicalCount++
+		}
+	}
+
+	// Ratio of PQC-ready assets
+	pqcRatio := 1.0 - float64(classicalCount)/float64(len(result.Findings))
+	score := int(pqcRatio * float64(maxTooling))
+
+	if score < 0 {
+		score = 0
+	}
+
+	return model.DimensionScore{
+		Name:        "Tooling",
+		Score:       score,
+		MaxScore:    maxTooling,
+		Description: "Measures PQC tooling coverage based on cryptographic asset analysis.",
+	}
+}
+
+// dimensionPeople scores the people dimension (0-25). Since automated scanning
+// cannot assess team readiness, this is a placeholder that requires manual
+// assessment.
+func dimensionPeople() model.DimensionScore {
+	return model.DimensionScore{
+		Name:        "People",
+		Score:       0,
+		MaxScore:    25,
+		Description: "Requires manual assessment. Measures team readiness and PQC expertise.",
+	}
+}
+
+// dimensionRoadmap scores the roadmap dimension (0-25). It is based on whether
+// findings indicate active migration to PQC algorithms.
+func dimensionRoadmap(result model.ScanResult) model.DimensionScore {
+	const maxRoadmap = 25
+	score := maxRoadmap
+
+	// Look for findings about classical-only algorithms that haven't been
+	// migrated. Each such finding reduces the roadmap score.
+	for _, f := range result.Findings {
+		if f.QuantumRisk.Level == "critical" || f.QuantumRisk.Level == "high" {
+			score -= 2
+		}
+	}
+
+	if score < 0 {
+		score = 0
+	}
+
+	return model.DimensionScore{
+		Name:        "Roadmap",
+		Score:       score,
+		MaxScore:    maxRoadmap,
+		Description: "Measures migration roadmap maturity based on remaining classical-only assets.",
+	}
+}
+
+// isPolicyRelated returns true if a finding is related to policy or governance
+// concerns (e.g. configuration findings, compliance gaps).
+func isPolicyRelated(f model.Finding) bool {
+	// Findings from config files or with governance-related categories
+	if f.Asset.Type == "config" {
+		return true
+	}
+	// Findings with standard references suggest policy compliance gaps
+	if f.QuantumRisk.StandardRef != "" {
+		return true
+	}
+	return false
+}
+
+// computeCompliance maps findings to compliance status against key post-quantum
+// standards.
+func computeCompliance(findings []model.Finding) map[string]model.ComplianceStatus {
+	standards := []string{
+		"NIST SP 800-208",
+		"FIPS 203",
+		"FIPS 204",
+		"FIPS 205",
+		"CNSA 2.0",
+	}
+
+	out := make(map[string]model.ComplianceStatus, len(standards))
+
+	for _, std := range standards {
+		status := model.ComplianceStatus{
+			Standard:  std,
+			Compliant: true,
+		}
+
+		for _, f := range findings {
+			if !isRelevantToStandard(f, std) {
+				continue
+			}
+			// Only high/critical findings create compliance gaps
+			if f.Severity == model.SeverityCritical || f.Severity == model.SeverityHigh {
+				status.Compliant = false
+				gap := f.Title
+				if f.QuantumRisk.Algorithm != "" {
+					gap = f.QuantumRisk.Algorithm + ": " + f.Title
+				}
+				status.Gaps = append(status.Gaps, gap)
+			}
+		}
+
+		out[std] = status
+	}
+
+	return out
+}
+
+// isRelevantToStandard reports whether a finding is relevant to the specified
+// standard. It uses heuristics based on the standard reference and algorithm
+// category.
+func isRelevantToStandard(f model.Finding, std string) bool {
+	// Direct reference in the finding
+	if f.QuantumRisk.StandardRef == std {
+		return true
+	}
+
+	algo := strings.ToUpper(f.QuantumRisk.Algorithm)
+
+	switch std {
+	case "NIST SP 800-208":
+		// TLS/SSH/KEX related
+		return f.Asset.Type == "host" || f.Asset.Type == "certificate" ||
+			strings.Contains(algo, "RSA") || strings.Contains(algo, "ECDH") ||
+			strings.Contains(algo, "ECDSA")
+	case "FIPS 203":
+		// ML-KEM (key encapsulation)
+		return strings.Contains(algo, "RSA") || strings.Contains(algo, "ECDH") ||
+			strings.Contains(algo, "DH") || strings.Contains(algo, "KEM")
+	case "FIPS 204":
+		// ML-DSA (digital signatures)
+		return strings.Contains(algo, "RSA") || strings.Contains(algo, "ECDSA") ||
+			strings.Contains(algo, "DSA") || strings.Contains(algo, "SIGNATURE")
+	case "FIPS 205":
+		// SLH-DSA (stateless hash-based signatures)
+		return strings.Contains(algo, "RSA") || strings.Contains(algo, "ECDSA")
+	case "CNSA 2.0":
+		// CNSA 2.0 covers all PQC migration
+		return f.Severity == model.SeverityCritical || f.Severity == model.SeverityHigh
+	}
+
+	return false
+}
+
+// collectRecommendations gathers unique recommendations from all findings,
+// deduplicating by title.
+func collectRecommendations(findings []model.Finding) []model.Recommendation {
+	seen := make(map[string]struct{})
+	var out []model.Recommendation
+
+	for _, f := range findings {
+		for _, r := range f.Recommendations {
+			if _, ok := seen[r.Title]; ok {
+				continue
+			}
+			seen[r.Title] = struct{}{}
+			out = append(out, r)
+		}
+	}
+
+	return out
+}
