@@ -9,16 +9,23 @@ import (
 	"github.com/pqc-assessment/pqcscan/pkg/model"
 )
 
-// Scoring weights: each finding severity subtracts this many points from 100.
+// Scoring weights: each finding severity contributes its weight to the total
+// penalty. The final score is computed as:
+//
+//	score = maxScore * (1 - totalPenalty / maxPossiblePenalty)
+//
+// where maxPossiblePenalty is the penalty if every finding were critical.
+// This normalises the score so it scales gracefully with project size.
+//
 // Unknown-severity findings receive a reduced penalty because they represent
 // assets whose PQC posture is unconfirmed rather than confirmed-classical.
 const (
-	criticalPenalty = 15
-	highPenalty     = 8
-	mediumPenalty   = 3
-	lowPenalty      = 1
-	unknownPenalty  = 1
-	infoPenalty     = 0
+	criticalWeight = 10
+	highWeight     = 5
+	mediumWeight   = 2
+	lowWeight      = 1
+	unknownWeight  = 0.5
+	infoWeight     = 0
 
 	maxScore = 100
 	minScore = 0
@@ -92,21 +99,41 @@ func countBySeverity(findings []model.Finding) severityCount {
 }
 
 // computeScore returns the quantum readiness score (0-100) based on severity
-// counts. It starts from 100 and subtracts weighted penalties per finding.
-// Unknown-severity findings (those with quantum_risk.level == "unknown") are
-// tracked separately and receive a reduced penalty, since they represent
-// unconfirmed posture rather than confirmed-classical crypto.
+// counts. It uses a normalised weighted-penalty model that scales gracefully
+// with project size:
+//
+//	totalPenalty = Σ (count[severity] × weight[severity])
+//	maxPenalty   = totalFindings × criticalWeight
+//	score        = maxScore × (1 - totalPenalty / maxPenalty)
+//
+// This ensures the score is always in [0, 100] regardless of how many
+// findings exist, and that a mix of severities produces a proportional
+// result rather than clamping to 0 for large projects.
 func computeScore(c severityCount) int {
-	score := maxScore
-	score -= c.Critical * criticalPenalty
-	score -= c.High * highPenalty
-	score -= c.Medium * mediumPenalty
-	score -= c.Low * lowPenalty
-	score -= c.Info * infoPenalty
-	score -= c.Unknown * unknownPenalty
+	totalFindings := c.Critical + c.High + c.Medium + c.Low + c.Info + c.Unknown
+	if totalFindings == 0 {
+		return maxScore
+	}
+
+	totalPenalty := float64(c.Critical)*criticalWeight +
+		float64(c.High)*highWeight +
+		float64(c.Medium)*mediumWeight +
+		float64(c.Low)*lowWeight +
+		float64(c.Info)*infoWeight +
+		float64(c.Unknown)*unknownWeight
+
+	maxPenalty := float64(totalFindings) * criticalWeight
+	ratio := 1.0 - totalPenalty/maxPenalty
+	if ratio < 0 {
+		ratio = 0
+	}
+	score := int(ratio * float64(maxScore))
 
 	if score < minScore {
 		return minScore
+	}
+	if score > maxScore {
+		return maxScore
 	}
 	return score
 }

@@ -127,14 +127,12 @@ func TestAssessCriticalFinding(t *testing.T) {
 	result := scenarioCritical()
 	a := Assess(result)
 
-	if a.Score > 85 {
-		t.Errorf("expected score <= 85 for critical finding, got %d", a.Score)
+	// Single critical finding: penalty = 10, max = 10, ratio = 0 → score 0
+	if a.Score != 0 {
+		t.Errorf("expected score 0 for single critical finding, got %d", a.Score)
 	}
 	if a.OverallRisk != "critical" {
 		t.Errorf("expected overall risk 'critical', got %q", a.OverallRisk)
-	}
-	if a.Score != 85 {
-		t.Errorf("expected score 85 (100 - 15), got %d", a.Score)
 	}
 }
 
@@ -142,9 +140,9 @@ func TestAssessManyHighFindings(t *testing.T) {
 	result := scenarioManyHigh()
 	a := Assess(result)
 
-	// 7 high findings: 7 * 8 = 56 penalty
-	if a.Score != 44 {
-		t.Errorf("expected score 44 (100 - 56), got %d", a.Score)
+	// 7 high findings: penalty = 35, max = 70, ratio = 0.5 → score 50
+	if a.Score != 50 {
+		t.Errorf("expected score 50 (50%% of 100), got %d", a.Score)
 	}
 	// More than 5 high findings should produce "critical" risk
 	if a.OverallRisk != "critical" {
@@ -296,14 +294,14 @@ func TestComputeScore(t *testing.T) {
 		want   int
 	}{
 		{"no findings", severityCount{}, 100},
-		{"one critical", severityCount{Critical: 1}, 85},
-		{"one high", severityCount{High: 1}, 92},
-		{"one medium", severityCount{Medium: 1}, 97},
-		{"one low", severityCount{Low: 1}, 99},
+		{"one critical", severityCount{Critical: 1}, 0},
+		{"one high", severityCount{High: 1}, 50},
+		{"one medium", severityCount{Medium: 1}, 80},
+		{"one low", severityCount{Low: 1}, 90},
 		{"one info", severityCount{Info: 1}, 100},
 		{"floor at zero", severityCount{Critical: 7}, 0},
-		{"mixed", severityCount{Critical: 1, High: 2, Medium: 1, Low: 3}, 63},
-		{"all unknown", severityCount{Unknown: 10}, 90},
+		{"mixed", severityCount{Critical: 1, High: 2, Medium: 1, Low: 3}, 64},
+		{"all unknown", severityCount{Unknown: 10}, 95},
 	}
 
 	for _, tt := range tests {
