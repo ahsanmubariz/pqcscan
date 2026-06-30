@@ -3,6 +3,7 @@ import ScoreGauge from './components/ScoreGauge';
 import RiskBadge from './components/RiskBadge';
 import DimensionBars from './components/DimensionBars';
 import ComplianceCards from './components/ComplianceCards';
+import FindingsTable from './components/FindingsTable';
 
 export default function App() {
   const selectedTab = useStore((s) => s.selectedTab);
@@ -142,7 +143,22 @@ function DashboardView() {
 }
 
 function FindingsView() {
-  return <p className="text-gray-500">Findings Explorer coming soon</p>;
+  const assessment = useStore((s) => s.assessment);
+
+  if (!assessment || !assessment.findings || assessment.findings.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center py-24 text-gray-400">
+        <p className="text-lg font-medium">No findings to display</p>
+        {!assessment && <p className="mt-1 text-sm">Click "Load JSON" to import a scan result</p>}
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-6xl mx-auto">
+      <FindingsTable />
+    </div>
+  );
 }
 
 function CBOMView() {
