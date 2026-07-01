@@ -287,6 +287,147 @@ var Catalog = map[string]CryptoLibrary{
 		Notes:        "Mozilla's NSS library. Classical algorithms only; PQC support is in development.",
 	},
 
+	// C/C++ TLS libraries — classical only.
+	"wolfssl": {
+		Name:         "wolfSSL (pre-5.7)",
+		PQCReadiness: ClassicalOnly,
+		Notes:        "wolfSSL pre-5.7 provides classical TLS primitives for embedded/IoT. Upgrade to 5.7+ for native ML-KEM, ML-DSA, and SLH-DSA support.",
+	},
+	"mbedtls": {
+		Name:         "Mbed TLS (ARM)",
+		PQCReadiness: ClassicalOnly,
+		Notes:        "ARM's lightweight TLS library. Conservative on PQC; developing ML-KEM support but no production PQC as of mid-2026.",
+	},
+	"gnutls": {
+		Name:         "GnuTLS (pre-PQC)",
+		PQCReadiness: ClassicalOnly,
+		Notes:        "GNU TLS library. Classical algorithms in older versions; newer versions have experimental PQC via leancrypto backend.",
+	},
+	"libressl": {
+		Name:         "LibreSSL",
+		PQCReadiness: ClassicalOnly,
+		Notes:        "OpenBSD fork of OpenSSL. Lags behind OpenSSL in PQC feature implementation. Classical algorithms only.",
+	},
+	"bearssl": {
+		Name:         "BearSSL",
+		PQCReadiness: ClassicalOnly,
+		Notes:        "Minimal-footprint TLS library for embedded. No PQC support; focused on classical primitives.",
+	},
+	"matrixssl": {
+		Name:         "MatrixSSL",
+		PQCReadiness: ClassicalOnly,
+		Notes:        "Embedded TLS library. Classical algorithms only; no PQC support.",
+	},
+	"nettle": {
+		Name:         "Nettle (C)",
+		PQCReadiness: ClassicalOnly,
+		Notes:        "Low-level C crypto library used by GnuTLS. Classical primitives only; requires external provider for PQC.",
+	},
+	"crypto++": {
+		Name:         "Crypto++ (C++)",
+		PQCReadiness: ClassicalOnly,
+		Notes:        "Free C++ class library of cryptographic schemes. Classical algorithms; community-driven PQC efforts underway.",
+	},
+
+	// Apple platform crypto.
+	"commoncrypto": {
+		Name:         "CommonCrypto (Apple)",
+		PQCReadiness: ClassicalOnly,
+		Notes:        "Apple's low-level C crypto library (AES, SHA, RSA). Classical only; use CryptoKit PQC on iOS 18+/macOS 15+ for PQC.",
+	},
+	"security-framework": {
+		Name:         "Security.framework (Apple)",
+		PQCReadiness: ClassicalOnly,
+		Notes:        "Apple's Security framework for classical TLS, keychain, and certificate operations. Pre-iOS 18 has no PQC.",
+	},
+
+	// Additional Go stdlib crypto packages.
+	"crypto/tls": {
+		Name:         "crypto/tls (Go stdlib)",
+		PQCReadiness: ClassicalOnly,
+		Notes:        "Go standard library TLS implementation. Uses classical key exchange (ECDHE). Go 1.24+ has experimental ML-KEM-768 support behind a flag.",
+	},
+	"crypto/ecdh": {
+		Name:         "crypto/ecdh (Go stdlib)",
+		PQCReadiness: ClassicalOnly,
+		Notes:        "Go standard library ECDH key exchange. Classical only (P-256, P-384, P-521, X25519).",
+	},
+	"crypto/x509": {
+		Name:         "crypto/x509 (Go stdlib)",
+		PQCReadiness: ClassicalOnly,
+		Notes:        "Go standard library X.509 certificate handling. Supports classical signature algorithms only.",
+	},
+	"crypto/hmac": {
+		Name:         "crypto/hmac (Go stdlib)",
+		PQCReadiness: ClassicalOnly,
+		Notes:        "Go standard library HMAC. Classical MAC based on underlying hash function.",
+	},
+
+	// JavaScript / browser crypto.
+	"cryptojs": {
+		Name:         "CryptoJS",
+		PQCReadiness: ClassicalOnly,
+		Notes:        "JavaScript library for classical crypto (AES, SHA, HMAC, PBKDF2). No PQC support.",
+	},
+	"sjcl": {
+		Name:         "SJCL (Stanford JS Crypto Library)",
+		PQCReadiness: ClassicalOnly,
+		Notes:        "Stanford JavaScript Crypto Library. Classical symmetric and ECC only. No PQC.",
+	},
+	"jsrsasign": {
+		Name:         "jsrsasign",
+		PQCReadiness: ClassicalOnly,
+		Notes:        "JavaScript RSA/ECDSA/X.509 library. End-of-support June 2026. Classical only; no PQC.",
+	},
+	"webcrypto": {
+		Name:         "Web Crypto API",
+		PQCReadiness: ClassicalOnly,
+		Notes:        "Browser built-in crypto API (W3C). Classical algorithms only (AES, RSA, ECDSA, ECDH). No PQC.",
+	},
+
+	// PHP crypto libraries.
+	"phpseclib": {
+		Name:         "phpseclib (PHP)",
+		PQCReadiness: ClassicalOnly,
+		Notes:        "Pure PHP crypto library (RSA, AES, SSH). No PQC support.",
+	},
+	"mcrypt": {
+		Name:         "mcrypt (PHP, deprecated)",
+		PQCReadiness: ClassicalOnly,
+		Notes:        "Deprecated PHP crypto extension. Classical symmetric ciphers only. Abandoned; do not use.",
+	},
+	"defuse-php": {
+		Name:         "defuse/php-encryption",
+		PQCReadiness: ClassicalOnly,
+		Notes:        "PHP symmetric encryption library using AES-256-CTR + HMAC-SHA256. Classical only; no PQC.",
+	},
+
+	// Ruby crypto libraries.
+	"ruby-openssl": {
+		Name:         "ruby/openssl (Ruby)",
+		PQCReadiness: ClassicalOnly,
+		Notes:        "Ruby bindings for OpenSSL. PQC support depends on underlying OpenSSL version; typically classical only.",
+	},
+	"rbnacl": {
+		Name:         "rbnacl (Ruby)",
+		PQCReadiness: ClassicalOnly,
+		Notes:        "Ruby bindings for libsodium. Classical symmetric crypto, Ed25519, and X25519 only.",
+	},
+
+	// Swift crypto.
+	"swift-crypto": {
+		Name:         "swift-crypto (Apple)",
+		PQCReadiness: ClassicalOnly,
+		Notes:        "Open-source Swift crypto library (CryptoKit-compatible). Classical algorithms only (AES-GCM, SHA-2, P-256, Ed25519).",
+	},
+
+	// JOSE / JWT.
+	"jose": {
+		Name:         "JOSE/JWT libraries",
+		PQCReadiness: ClassicalOnly,
+		Notes:        "JSON Object Signing and Encryption libraries. Classical RSA/ECDSA/AES. IETF PQC extensions (ML-DSA in JWS) are drafts.",
+	},
+
 	// ---------------------------------------------------------------------------
 	// Hybrid: supports hybrid classical+PQC via configuration or provider
 	// ---------------------------------------------------------------------------
@@ -397,6 +538,81 @@ var Catalog = map[string]CryptoLibrary{
 		Name:         "BouncyCastle PQC (.NET)",
 		PQCReadiness: Hybrid,
 		Notes:        "BouncyCastle's .NET port includes a PQC module with ML-KEM, ML-DSA, and SLH-DSA implementations.",
+	},
+
+	// wolfSSL with PQC.
+	"wolfssl-pqc": {
+		Name:         "wolfSSL 5.7+ (PQC)",
+		PQCReadiness: Hybrid,
+		Notes:        "wolfSSL 5.7+ supports ML-KEM, ML-DSA, and SLH-DSA natively in wolfCrypt. FIPS 140-3 validated. Hybrid TLS 1.3 key exchange.",
+	},
+
+	// GnuTLS with PQC.
+	"gnutls-pqc": {
+		Name:         "GnuTLS (with leancrypto PQC)",
+		PQCReadiness: Hybrid,
+		Notes:        "GnuTLS with leancrypto backend supports ML-KEM (up to 1024) and ML-DSA for TLS and certificate tools.",
+	},
+
+	// AWS s2n-tls with PQC.
+	"s2n-tls": {
+		Name:         "s2n-tls (AWS)",
+		PQCReadiness: Hybrid,
+		Notes:        "AWS TLS library. Supports hybrid PQC key exchange (X25519+ML-KEM) via aws-lc backend. Production-ready.",
+	},
+
+	// Microsoft SymCrypt and .NET.
+	"symcrypt": {
+		Name:         "SymCrypt (Microsoft)",
+		PQCReadiness: Hybrid,
+		Notes:        "Microsoft's core crypto library. Native ML-KEM, ML-DSA, and SLH-DSA support in Windows 11 24H2+ and Server 2025 via CNG API.",
+	},
+	"dotnet-pqc": {
+		Name:         ".NET 10 PQC",
+		PQCReadiness: Hybrid,
+		Notes:        ".NET 10 includes native ML-KEM, ML-DSA, and SLH-DSA support via System.Security.Cryptography backed by CNG/SymCrypt.",
+	},
+
+	// Botan with PQC.
+	"botan-pqc": {
+		Name:         "Botan 3.x (PQC)",
+		PQCReadiness: Hybrid,
+		Notes:        "Botan 3.x C++ crypto library with mature PQC support: ML-KEM, ML-DSA, SLH-DSA, XMSS, and LMS.",
+	},
+
+	// libgcrypt with PQC.
+	"libgcrypt-pqc": {
+		Name:         "libgcrypt 1.12+ (PQC)",
+		PQCReadiness: Hybrid,
+		Notes:        "libgcrypt 1.12+ adds ML-DSA and ML-KEM support for GnuPG and other GNU crypto tools.",
+	},
+
+	// GnuPG with PQC.
+	"gpg-pqc": {
+		Name:         "GnuPG PQC",
+		PQCReadiness: Hybrid,
+		Notes:        "GnuPG is integrating ML-KEM for post-quantum encryption in OpenPGP messages.",
+	},
+
+	// OpenSSL 3.5+.
+	"openssl3.5": {
+		Name:         "OpenSSL 3.5+",
+		PQCReadiness: Hybrid,
+		Notes:        "OpenSSL 3.5 ships all NIST PQC algorithms (ML-KEM, ML-DSA, SLH-DSA) as built-in EVP_PKEY algorithms. Full hybrid TLS support.",
+	},
+
+	// Go 1.24+ crypto/mlkem.
+	"crypto/mlkem": {
+		Name:         "crypto/mlkem (Go 1.24+ stdlib)",
+		PQCReadiness: Hybrid,
+		Notes:        "Go 1.24+ includes crypto/mlkem768 in the stdlib. Experimental ML-KEM-768 support in crypto/tls for hybrid key exchange.",
+	},
+
+	// Crypto4A HSM.
+	"crypto4a": {
+		Name:         "Crypto4A QxHSM",
+		PQCReadiness: Hybrid,
+		Notes:        "Crypto-agile and quantum-safe HSM supporting ML-KEM, ML-DSA, SLH-DSA, XMSS, and LMS. FIPS 140-3 validated.",
 	},
 
 	// ---------------------------------------------------------------------------
@@ -555,6 +771,74 @@ var Catalog = map[string]CryptoLibrary{
 		Name:         "TLS 1.3 PQC signature schemes",
 		PQCReadiness: PQCNative,
 		Notes:        "IETF drafts for PQC signature algorithms in TLS 1.3 certificate authentication (ML-DSA, SLH-DSA). Supported by BoringSSL and rustls.",
+	},
+
+	// PQClean reference implementations.
+	"pqclean": {
+		Name:         "PQClean",
+		PQCReadiness: PQCNative,
+		Notes:        "Clean, portable C implementations of all NIST PQC algorithms (ML-KEM, ML-DSA, SLH-DSA, FN-DSA). Designed for integration into other libraries.",
+	},
+
+	// PQ Code Package (Linux Foundation / PQCA).
+	"pq-code-package": {
+		Name:         "PQ Code Package (PQCA)",
+		PQCReadiness: PQCNative,
+		Notes:        "Linux Foundation high-assurance PQC implementations. Part of the Post-Quantum Cryptography Alliance (PQCA).",
+	},
+
+	// leancrypto.
+	"leancrypto": {
+		Name:         "leancrypto (C)",
+		PQCReadiness: PQCNative,
+		Notes:        "Minimal PQC crypto library in C. Native ML-KEM and ML-DSA implementations. Backend for GnuTLS PQC support.",
+	},
+
+	// CryptoNext Security QSL.
+	"cryptonext-qsl": {
+		Name:         "CryptoNext Quantum Safe Library",
+		PQCReadiness: PQCNative,
+		Notes:        "Multi-language PQC library (C, Rust, Python, Java) by CryptoNext Security. All NIST and ISO PQC algorithms with side-channel protections.",
+	},
+
+	// Additional liboqs bindings.
+	"liboqs-dotnet": {
+		Name:         "liboqs-.NET",
+		PQCReadiness: PQCNative,
+		Notes:        ".NET bindings for liboqs. Provides all NIST PQC algorithms to .NET applications.",
+	},
+	"liboqs-node": {
+		Name:         "liboqs-node",
+		PQCReadiness: PQCNative,
+		Notes:        "Node.js bindings for liboqs. Provides all NIST PQC algorithms to Node.js applications.",
+	},
+
+	// EJBCA PQC PKI.
+	"ejbca-pqc": {
+		Name:         "EJBCA PQC (Keyfactor)",
+		PQCReadiness: PQCNative,
+		Notes:        "Open-source PKI CA/RA supporting pure and hybrid X.509 certificates with ML-DSA, ML-KEM, SLH-DSA, and LMS.",
+	},
+
+	// XiPKI.
+	"xipki": {
+		Name:         "XiPKI",
+		PQCReadiness: PQCNative,
+		Notes:        "Open-source PKI (Apache license) with ML-DSA, ML-KEM, and composite ML-DSA/ML-KEM certificate support.",
+	},
+
+	// PQShield.
+	"pqshield": {
+		Name:         "PQShield Libraries",
+		PQCReadiness: PQCNative,
+		Notes:        "PQShield provides software libraries and IP cores with ML-KEM, ML-DSA, and SLH-DSA for FPGA, ASIC, and software.",
+	},
+
+	// Mozilla NSS PQC (updated from experimental to native).
+	"nss-pqc-native": {
+		Name:         "NSS PQC (Mozilla, production)",
+		PQCReadiness: PQCNative,
+		Notes:        "Mozilla NSS production PQC builds with ML-KEM for TLS key exchange in Firefox. Used in Chrome and Firefox PQC experiments.",
 	},
 }
 

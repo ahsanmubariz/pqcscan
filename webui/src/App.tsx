@@ -1,4 +1,4 @@
-import { useStore } from './store';
+import { useStore, normalizeAssessment } from './store';
 import ScoreGauge from './components/ScoreGauge';
 import RiskBadge from './components/RiskBadge';
 import DimensionBars from './components/DimensionBars';
@@ -50,9 +50,10 @@ export default function App() {
               reader.onload = (ev) => {
                 try {
                   const data = JSON.parse(ev.target?.result as string);
-                  useStore.getState().setAssessment(data);
+                  const assessment = normalizeAssessment(data);
+                  useStore.getState().setAssessment(assessment);
                 } catch (err) {
-                  alert('Failed to parse JSON: ' + err);
+                  alert('Failed to parse or load JSON: ' + err);
                 }
               };
               reader.readAsText(file);
